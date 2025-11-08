@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Route {
+  id                Int     @id @default(autoincrement())
+  route_id          String  @unique
+  vessel_type       String
+  fuel_type         String
+  year              Int
+  ghg_intensity     Float
+  fuel_t            Float
+  distance_km       Float
+  total_emissions_t Float
+  is_baseline       Boolean @default(false)
+}
+model ShipCompliance {
+  id        Int     @id @default(autoincrement())
+  ship_id   String
+  year      Int
+  cb_gco2eq Float   // Compliance Balance (positive = surplus, negative = deficit)
+}
+
+model BankEntry {
+  id         Int     @id @default(autoincrement())
+  ship_id    String
+  year       Int
+  amount     Float
+  created_at DateTime @default(now())
+}
+import { useState } from "react";
+import RoutesTab from "./RoutesTab";
+import CompareTab from "./CompareTab";
+import BankingTab from "./BankingTab";
+
+export default function Tabs() {
+  const [activeTab, setActiveTab] = useState("routes");
+
+  const tabs = [
+    { id: "routes", label: "Routes" },
+    { id: "compare", label: "Compare" },
+    { id: "banking", label: "Banking" },
+    { id: "pooling", label: "Pooling" }, // Placeholder for next phase
+  ];
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto">
+      {/* Title */}
+      <h1 className="text-3xl font-bold text-center mb-8 text-blue-700">
+        ⚓ FuelEU Maritime Compliance Dashboard
+      </h1>
+
+      {/* Tab buttons */}
+      <div className="flex justify-center gap-4 mb-8 border-b pb-2 flex-wrap">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-5 py-2 font-medium rounded-t-md transition ${
+              activeTab === tab.id
+                ? "bg-blue-600 text-white shadow-md"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Active tab content */}
+      <div className="bg-white shadow-lg rounded-xl p-6 border">
+        {activeTab === "routes" && <RoutesTab />}
+        {activeTab === "compare" && <CompareTab />}
+        {activeTab === "banking" && <BankingTab />}
+        {activeTab === "pooling" && (
+          <div className="text-gray-500 text-center italic">
+            Pooling feature coming soon ⚙️
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
